@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Görev Yöneticisi</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, sans-serif;
+      background: #f3f4f6;
+      margin: 0;
+      padding: 40px 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      background: #fff;
+      width: 100%;
+      max-width: 480px;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    h1 { margin-top: 0; font-size: 1.5rem; }
+    form { display: flex; gap: 8px; margin-bottom: 16px; }
+    input[type="text"] {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+    button {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #fff;
+      cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    li span { flex: 1; }
+    li.done span { text-decoration: line-through; color: #9ca3af; }
+    .delete { background: #ef4444; padding: 6px 10px; }
+    .delete:hover { background: #dc2626; }
+    .empty { color: #9ca3af; text-align: center; padding: 20px 0; }
+    .footer { margin-top: 12px; font-size: 0.875rem; color: #6b7280; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Görev Yöneticisi</h1>
+
+    <form id="gorevForm">
+      <input type="text" id="gorevInput" placeholder="Yeni görev ekle..." autocomplete="off">
+      <button type="submit">Ekle</button>
+    </form>
+
+    <ul id="gorevListesi"></ul>
+    <div class="footer" id="ozet"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById("gorevForm");
+    const input = document.getElementById("gorevInput");
+    const liste = document.getElementById("gorevListesi");
+    const ozet = document.getElementById("ozet");
+
+    // Görevleri tarayıcı belleğinde (localStorage) tutar
+    let gorevler = JSON.parse(localStorage.getItem("gorevler")) || [];
+
+    function kaydet() {
+      localStorage.setItem("gorevler", JSON.stringify(gorevler));
+    }
+
+    function render() {
+      liste.innerHTML = "";
+
+      if (gorevler.length === 0) {
+        liste.innerHTML = '<div class="empty">Henüz görev yok.</div>';
+      }
+
+      gorevler.forEach((gorev, index) => {
+        const li = document.createElement("li");
+        if (gorev.tamamlandi) li.classList.add("done");
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = gorev.tamamlandi;
+        checkbox.addEventListener("change", () => {
+          gorevler[index].tamamlandi = !gorevler[index].tamamlandi;
+          kaydet();
+          render();
+        });
+
+        const metin = document.createElement("span");
+        metin.textContent = gorev.metin;
+
+        const silBtn = document.createElement("button");
+        silBtn.textContent = "Sil";
+        silBtn.className = "delete";
+        silBtn.addEventListener("click", () => {
+          gorevler.splice(index, 1);
+          kaydet();
+          render();
+        });
+
+        li.append(checkbox, metin, silBtn);
+        liste.appendChild(li);
+      });
+
+      const tamamlanan = gorevler.filter(g => g.tamamlandi).length;
+      ozet.textContent = `${tamamlanan} / ${gorevler.length} görev tamamlandı`;
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const metin = input.value.trim();
+      if (!metin) return;
+
+      gorevler.push({ metin, tamamlandi: false });
+      input.value = "";
+      kaydet();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
